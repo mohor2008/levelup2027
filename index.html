@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cozy 2027 Countryside Journal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper-bg: rgba(255, 251, 242, 0.86);
+      --paper-border: rgba(120, 98, 74, 0.28);
+      --ink-main: #2a2420;
+      --ink-muted: #5d5349;
+      --accent-moss: #4d7c46;
+      --accent-sky: #3b82a6;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Quicksand', 'Nunito', sans-serif;
+      color: var(--ink-main);
+      background: #7ab6d6;
+      overflow-x: hidden;
+    }
+
+    .scene-view {
+      display: none;
+      position: relative;
+      min-height: 100vh;
+      width: 100%;
+      padding-top: 4.5rem;
+      padding-bottom: 3rem;
+    }
+    .scene-view.active {
+      display: block;
+    }
+
+    .scene-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+    .bg-home {
+      background-image: url('1000084855.jpg'), linear-gradient(180deg, #5da4cf 0%, #9ad1e8 36%, #fce8c5 62%, #b5d99c 80%, #6ba368 100%);
+    }
+    .bg-daily {
+      background-image: url('1000084848.jpg'), linear-gradient(180deg, #4b6982 0%, #6f8fa3 45%, #8ea89f 75%, #4f6354 100%);
+    }
+    .bg-monthly {
+      background-image: url('1000084856.jpg'), linear-gradient(180deg, #62b6d9 0%, #98d8eb 48%, #77bd74 78%, #4d8f56 100%);
+    }
+    .bg-study {
+      background-image: url('1000084858.jpg'), linear-gradient(180deg, #2c4f38 0%, #4f7d42 65%, #2e4a2b 100%);
+    }
+    .bg-quran {
+      background-image: url('1000084854.jpg'), linear-gradient(180deg, #bce6f2 0%, #82c27e 52%, #4aaad4 100%);
+    }
+    .bg-vocab {
+      background-image: url('1000084857.jpg'), linear-gradient(180deg, #7cc2eb 0%, #a2d9f2 55%, #4f9fc2 100%);
+    }
+    .bg-weight {
+      background-image: url('1000084850.jpg'), linear-gradient(180deg, #bce8fa 0%, #dff5ff 40%, #c8e8b0 76%, #98d171 100%);
+    }
+
+    .scene-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(20, 32, 28, 0.18);
+    }
+
+    .paper-card {
+      position: relative;
+      z-index: 10;
+      background: var(--paper-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1.5px solid var(--paper-border);
+      border-radius: 22px;
+      box-shadow: 0 14px 36px rgba(24, 34, 28, 0.22);
+    }
+
+    .cozy-btn {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .cozy-btn:hover { transform: translateY(-1px); }
+    .cozy-btn:active { transform: translateY(0) scale(0.98); }
+
+    .map-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      transition: transform 0.18s ease;
+      cursor: pointer;
+      z-index: 15;
+    }
+    .map-pin:hover, .map-pin:focus-visible {
+      transform: translate(-50%, -58%) scale(1.06);
+      z-index: 25;
+    }
+    .pin-badge {
+      background: rgba(255, 252, 244, 0.95);
+      border: 1.5px solid rgba(90, 74, 57, 0.35);
+      box-shadow: 0 6px 16px rgba(24, 42, 32, 0.18);
+      border-radius: 999px;
+      white-space: nowrap;
+      color: #2c221e;
+    }
+
+    .polaroid {
+      background: #fffdf8;
+      padding: 8px 8px 10px 8px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(110, 92, 72, 0.26);
+      box-shadow: 0 8px 20px rgba(35, 30, 24, 0.14);
+      transition: transform 0.2s ease;
+    }
+    .polaroid:hover { transform: scale(1.02) rotate(0deg) !important; }
+
+    @keyframes petalFloat {
+      0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.75; }
+      85% { opacity: 0.75; }
+      100% { transform: translateY(110vh) translateX(65px) rotate(320deg); opacity: 0; }
+    }
+    .blossom-petal {
+      position: fixed;
+      width: 10px;
+      height: 7px;
+      border-radius: 60% 10% 60% 10%;
+      background: rgba(255, 212, 224, 0.85);
+      pointer-events: none;
+      z-index: 5;
+      animation: petalFloat linear infinite;
+    }
+
+    @keyframes rainFall {
+      0% { transform: translateY(-10vh) translateX(0); opacity: 0; }
+      15% { opacity: 0.72; }
+      85% { opacity: 0.72; }
+      100% { transform: translateY(105vh) translateX(-18px); opacity: 0; }
+    }
+    .rain-drop {
+      position: fixed;
+      width: 2px;
+      height: 22px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(220,242,255,0.88));
+      border-radius: 2px;
+      animation: rainFall linear infinite;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .arabic-text {
+      font-size: 1.55rem;
+      line-height: 2.25rem;
+      direction: rtl;
+      font-family: 'Traditional Arabic', 'Geeza Pro', serif;
+      color: #1f3328;
+    }
+  </style>
+</head>
+<body>
+  <!-- Floating Top Navigation Bar -->
+  <header class="fixed top-0 left-0 right-0 z-50 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 bg-[#fffaf0]/88 backdrop-blur-md border-b border-[#7a644e]/20 shadow-sm">
+    <div class="flex items-center gap-2">
+      <button type="button" onclick="openScene('home')" class="cozy-btn flex items-center gap-1.5 bg-[#eef7e6] text-[#284223] border border-[#4d7c46]/35 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+        <span>Back to Map</span>
+      </button>
+      <span id="hud-stats" class="hidden md:inline-flex items-center gap-2 text-xs font-bold text-[#4a3e31] bg-[#f6efe2] px-3 py-1.5 rounded-full border border-[#8b775c]/20">
+        2027 Journal
+      </span>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <div class="hidden sm:flex items-center gap-1 bg-[#f5efe4] px-2.5 py-1 rounded-full border border-[#8b775c]/20">
+        <span class="text-[11px] font-bold text-[#5d5349]">Vol</span>
+        <input id="rain-vol" type="range" min="0" max="1" step="0.05" value="0.65" class="w-16 accent-[#4d7c46] cursor-pointer" />
+      </div>
+      <button type="button" onclick="toggleRain()" class="cozy-btn flex items-center gap-1.5 bg-[#e6f3fa] text-[#1f4961] border border-[#3b82a6]/35 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold">
+        <span id="rain-icon">🌧️</span>
+        <span id="rain-label">Rain Off</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 bg-[#26352c] text-[#fffdf7] text-xs sm:text-sm font-bold px-4 py-2 rounded-full shadow-lg">
+    Saved
+  </div>
+
+  <!-- Pet Companions -->
+  <div id="pet-layer" class="fixed bottom-3 right-3 z-40 flex items-end gap-2 pointer-events-none"></div>
+
+  <!-- 1. HOME MAP SCENE -->
+  <section id="scene-home" class="scene-view !pt-14">
+    <div class="scene-bg bg-home"></div>
+    <div id="petals-layer"></div>
+
+    <div class="relative z-10 max-w-5xl mx-auto px-4 pt-4">
+      <div class="paper-card p-5 sm:p-7 min-h-[74vh] flex flex-col justify-between overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-[#4d7c46]">Hand-Painted Countryside</p>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#26201c]">2027 Valley Map</h1>
+          </div>
+          <p class="text-xs sm:text-sm font-semibold text-[#5d5349] bg-[#fffdf7]/80 px-3.5 py-1.5 rounded-full border border-[#8b775c]/25">
+            Tap any painted landmark to open its room
+          </p>
+        </div>
+
+        <!-- Interactive Map Canvas -->
+        <div class="relative w-full h-[54vh] min-h-[380px] rounded-2xl overflow-hidden border border-[#7a644e]/30 shadow-inner bg-gradient-to-b from-[#7fc4e8] via-[#d9f1fa] to-[#87be72]">
+          <svg viewBox="0 0 1000 560" class="w-full h-full object-cover" preserveAspectRatio="none" aria-hidden="true">
+            <circle cx="830" cy="95" r="46" fill="#fff3c4" opacity="0.9" />
+            <path d="M90 120 Q130 70 190 95 Q250 65 310 105 Q350 140 290 165 Q170 175 90 120 Z" fill="#ffffff" opacity="0.88" />
+            <path d="M520 95 Q575 55 635 85 Q690 70 725 115 Q665 145 550 135 Z" fill="#ffffff" opacity="0.82" />
+            <polygon points="0,330 190,195 360,330" fill="#7d9eb0" />
+            <polygon points="240,330 490,165 740,330" fill="#6b8f9e" />
+            <polygon points="620,330 840,205 1000,330" fill="#82a3ab" />
+            <rect x="0" y="300" width="1000" height="260" fill="#73b366" />
+            <path d="M520 315 Q430 375 540 430 Q670 480 560 560 L720 560 Q800 475 660 415 Q560 365 625 315 Z" fill="#59b5d9" />
+            <path d="M180 540 Q270 440 420 420 Q560 400 660 325 Q750 265 845 255" fill="none" stroke="#fff9eb" stroke-width="5" stroke-dasharray="10 12" opacity="0.85" />
+            <!-- Cottage -->
+            <g transform="translate(365, 255)">
+              <rect x="10" y="42" width="90" height="54" rx="6" fill="#fff8ea" stroke="#5e4b3a" stroke-width="3" />
+              <polygon points="0,46 55,6 110,46" fill="#c96b54" stroke="#5e4b3a" stroke-width="3" />
+              <rect x="44" y="62" width="22" height="34" rx="3" fill="#7b563c" />
+              <rect x="20" y="56" width="16" height="16" rx="2" fill="#ffe18d" />
+              <rect x="74" y="56" width="16" height="16" rx="2" fill="#ffe18d" />
+            </g>
+          </svg>
+
+          <button type="button" onclick="openScene('monthly')" class="map-pin" style="left: 22%; top: 34%;">
+            <span class="pin-badge inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-extrabold">
+              <span>🌳</span><span>Monthly Checklist</span>
+            </span>
+          </button>
+
+          <button type="button" onclick="openScene('daily')" class="map-pin" style="left: 44%; top: 53%;">
+            <span class="pin-badge inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-extrabold">
+              <span>🌧️</span><span>Daily Porch</span>
+            </span>
+          </button>
+
+          <button type="button" onclick="openScene('study')" class="map-pin" style="left: 19%; top: 73%;">
+            <span class="pin-badge inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-extrabold">
+              <span>📚</span><span>HSC Syllabus</span>
+            </span>
+          </button>
+
+          <button type="button" onclick="openScene('quran')" class="map-pin" style="left: 69%; top: 68%;">
+            <span class="pin-badge inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-extrabold">
+              <span>📖</span><span>Quran Stream</span>
+            </span>
+          </button>
+
+          <button type="button" onclick="openScene('vocab')" class="map-pin" style="left: 59%; top: 35%;">
+            <span class="pin-badge inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-extrabold">
+              <span>🌉</span><span>Vocabulary</span>
+            </span>
+          </button>
+
+          <button type="button" onclick="openScene('weight')" class="map-pin" style="left: 82%; top: 47%;">
+            <span class="pin-badge inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-extrabold">
+              <span>🌿</span><span>Wellness (60→48 kg)</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. MONTHLY CHECKLIST SCENE (DEFAULT LANDING SCENE) -->
+  <section id="scene-monthly" class="scene-view active">
+    <div class="scene-bg bg-monthly"></div>
+    <div class="relative z-10 max-w-4xl mx-auto px-4">
+      <div class="paper-card p-5 sm:p-7 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#8b775c]/20 pb-4">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-[#3b7a6b]">Tree with a Swing by the Sea</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#26201c]">Monthly Checklist · 2027</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="month-select" onchange="renderMonthly()" class="bg-[#fffdf8] border border-[#8b775c]/35 rounded-xl px-3 py-2 text-sm font-bold text-[#2a2420]">
+              <option value="0">January 2027</option>
+              <option value="1">February 2027</option>
+              <option value="2">March 2027</option>
+              <option value="3">April 2027</option>
+              <option value="4">May 2027</option>
+              <option value="5">June 2027</option>
+              <option value="6">July 2027</option>
+              <option value="7">August 2027</option>
+              <option value="8">September 2027</option>
+              <option value="9">October 2027</option>
+              <option value="10">November 2027</option>
+              <option value="11">December 2027</option>
+            </select>
+            <button type="button" onclick="openScene('daily')" class="cozy-btn bg-[#e6f3fa] text-[#1f4961] border border-[#3b82a6]/35 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold">
+              Daily Porch →
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-[#fffdf8]/85 rounded-2xl p-4 border border-[#8b775c]/20">
+            <h3 class="font-extrabold text-base text-[#2b4d38] mb-3">Namaz</h3>
+            <div id="monthly-namaz" class="space-y-2 text-sm font-semibold"></div>
+          </div>
+          <div class="bg-[#fffdf8]/85 rounded-2xl p-4 border border-[#8b775c]/20">
+            <h3 class="font-extrabold text-base text-[#244a63] mb-3">Study</h3>
+            <div id="monthly-study" class="space-y-2 text-sm font-semibold"></div>
+          </div>
+          <div class="bg-[#fffdf8]/85 rounded-2xl p-4 border border-[#8b775c]/20">
+            <h3 class="font-extrabold text-base text-[#5c4328] mb-3">Other Things</h3>
+            <div id="monthly-other" class="space-y-2 text-sm font-semibold mb-3"></div>
+            <div class="flex gap-1.5">
+              <input id="monthly-custom-input" type="text" placeholder="Add monthly item..." class="flex-1 min-w-0 bg-white border border-[#8b775c]/30 rounded-lg px-2.5 py-1.5 text-xs font-semibold" />
+              <button type="button" onclick="addMonthlyCustom()" class="cozy-btn bg-[#4d7c46] text-white px-3 py-1.5 rounded-lg text-xs font-bold">Add</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. DAILY CHECKLIST SCENE -->
+  <section id="scene-daily" class="scene-view">
+    <div class="scene-bg bg-daily"></div>
+    <div id="rain-layer"></div>
+    <div class="relative z-10 max-w-4xl mx-auto px-4">
+      <div class="paper-card p-5 sm:p-7 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#8b775c]/20 pb-4">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-[#3b6e8c]">Rainy Porch with Wind Chime</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#26201c]">Daily Checklist</h2>
+          </div>
+          <div id="daily-real-date" class="bg-[#fffdf8] border border-[#8b775c]/30 px-4 py-2 rounded-xl text-sm font-extrabold text-[#2a2420]"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-[#fffdf8]/85 rounded-2xl p-4 border border-[#8b775c]/20 space-y-3">
+            <h3 class="font-extrabold text-base text-[#2b4d38]">Namaz</h3>
+            <div id="daily-namaz" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm font-bold"></div>
+
+            <h3 class="font-extrabold text-base text-[#244a63] pt-2">Study & Quran</h3>
+            <div id="daily-habits" class="space-y-2 text-sm font-bold"></div>
+          </div>
+
+          <div class="bg-[#fffdf8]/85 rounded-2xl p-4 border border-[#8b775c]/20 space-y-3">
+            <h3 class="font-extrabold text-base text-[#5c4328]">My Exam Countdowns</h3>
+            <div id="exam-list" class="space-y-2"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
+              <input id="exam-title" type="text" placeholder="Exam name..." class="sm:col-span-2 bg-white border border-[#8b775c]/30 rounded-lg px-3 py-1.5 text-xs font-semibold" />
+              <input id="exam-date" type="date" class="bg-white border border-[#8b775c]/30 rounded-lg px-2 py-1.5 text-xs font-semibold" />
+            </div>
+            <button type="button" onclick="addExam()" class="cozy-btn w-full bg-[#3b82a6] text-white py-2 rounded-xl text-xs font-extrabold">Add Exam Countdown</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. HSC ENGLISH VERSION SCIENCE SYLLABUS SCENE -->
+  <section id="scene-study" class="scene-view">
+    <div class="scene-bg bg-study"></div>
+    <div class="relative z-10 max-w-5xl mx-auto px-4">
+      <div class="paper-card p-5 sm:p-7 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#8b775c]/20 pb-4">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-[#3d6b37]">Mossy Forest</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#26201c]">HSC English Version Science Syllabus</h2>
+          </div>
+          <div class="bg-[#eef7e6] border border-[#4d7c46]/35 px-4 py-2 rounded-xl text-sm font-extrabold text-[#284223]">
+            Progress: <span id="hsc-overall-pct">0%</span>
+          </div>
+        </div>
+
+        <div id="hsc-tabs" class="flex flex-wrap gap-2"></div>
+        <div id="hsc-chapters" class="space-y-2.5"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. QURAN STREAM SCENE -->
+  <section id="scene-quran" class="scene-view">
+    <div class="scene-bg bg-quran"></div>
+    <div class="relative z-10 max-w-5xl mx-auto px-4">
+      <div class="paper-card p-5 sm:p-7 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#8b775c]/20 pb-4">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-[#2f6f63]">Quiet Stream</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#26201c]">Quran & Reflections</h2>
+          </div>
+          <button type="button" onclick="refreshReflection()" class="cozy-btn bg-[#e6f3fa] text-[#1f4961] border border-[#3b82a6]/35 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold">
+            New Verse & Hadith
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-[#fffdf8]/90 rounded-2xl p-4 border border-[#8b775c]/25 space-y-2">
+            <p class="text-xs font-extrabold uppercase text-[#4d7c46]">Verse of the Visit</p>
+            <p id="verse-ar" class="arabic-text"></p>
+            <p id="verse-en" class="text-sm font-bold text-[#2a2420]"></p>
+            <p id="verse-src" class="text-xs font-semibold text-[#5d5349]"></p>
+          </div>
+          <div class="bg-[#fffdf8]/90 rounded-2xl p-4 border border-[#8b775c]/25 space-y-2">
+            <p class="text-xs font-extrabold uppercase text-[#3b82a6]">Hadith of the Visit</p>
+            <p id="hadith-ar" class="arabic-text"></p>
+            <p id="hadith-en" class="text-sm font-bold text-[#2a2420]"></p>
+            <p id="hadith-src" class="text-xs font-semibold text-[#5d5349]"></p>
+          </div>
+        </div>
+
+        <div class="bg-[#fffdf8]/88 rounded-2xl p-4 border border-[#8b775c]/20">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-extrabold text-base text-[#26201c]">Surah Checklist (114 Surahs)</h3>
+            <span id="surah-count" class="text-xs font-extrabold text-[#4d7c46]">0 / 114</span>
+          </div>
+          <div id="surah-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5 max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. VOCABULARY SCENE -->
+  <section id="scene-vocab" class="scene-view">
+    <div class="scene-bg bg-vocab"></div>
+    <div class="relative z-10 max-w-4xl mx-auto px-4">
+      <div class="paper-card p-5 sm:p-7 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#8b775c]/20 pb-4">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-[#2f6382]">Stone Bridge</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#26201c]">Daily Vocabulary</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="prevVocab()" class="cozy-btn bg-[#fffdf8] border border-[#8b775c]/35 px-3 py-1.5 rounded-xl text-xs font-bold">← Prev</button>
+            <span id="vocab-page-label" class="text-xs font-extrabold px-2">1 / 2</span>
+            <button type="button" onclick="nextVocab()" class="cozy-btn bg-[#fffdf8] border border-[#8b775c]/35 px-3 py-1.5 rounded-xl text-xs font-bold">Next →</button>
+          </div>
+        </div>
+        <div id="vocab-cards" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. WELLNESS GARDEN (WEIGHT 60 -> 48 KG + 2x2 POLAROID INSPO) -->
+  <section id="scene-weight" class="scene-view">
+    <div class="scene-bg bg-weight"></div>
+    <div class="relative z-10 max-w-5xl mx-auto px-4">
+      <div class="paper-card p-5 sm:p-7 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#8b775c]/20 pb-4">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-[#4d7c46]">Wellness Garden</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#26201c]">Weight & Waist Tracker</h2>
+          </div>
+          <div class="bg-[#eef7e6] border border-[#4d7c46]/35 px-4 py-2 rounded-xl text-sm font-extrabold text-[#284223]">
+            Start: 60 kg · Goal: 48 kg
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Controls & Chart -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="bg-[#fffdf8]/90 rounded-2xl p-4 border border-[#8b775c]/25 space-y-4">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="weight-select" class="block text-xs font-extrabold text-[#4a3e31] mb-1">Current Weight (48–60 kg)</label>
+                  <select id="weight-select" class="w-full bg-white border border-[#8b775c]/35 rounded-xl px-3 py-2 text-sm font-bold"></select>
+                </div>
+                <div>
+                  <label for="waist-select" class="block text-xs font-extrabold text-[#4a3e31] mb-1">Waist (26–36 in)</label>
+                  <select id="waist-select" class="w-full bg-white border border-[#8b775c]/35 rounded-xl px-3 py-2 text-sm font-bold"></select>
+                </div>
+              </div>
+              <button type="button" onclick="logWeightEntry()" class="cozy-btn w-full bg-[#4d7c46] text-white py-2.5 rounded-xl text-sm font-extrabold">
+                Save Check-In to 2027 Log
+              </button>
+
+              <div>
+                <div class="flex justify-between text-xs font-extrabold text-[#4a3e31] mb-1">
+                  <span id="weight-summary">60.0 kg → 48.0 kg</span>
+                  <span id="weight-pct">0%</span>
+                </div>
+                <div class="w-full h-3.5 bg-[#e6dfd3] rounded-full overflow-hidden">
+                  <div id="weight-bar" class="h-full bg-[#4d7c46] transition-all duration-300" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-[#fffdf8]/90 rounded-2xl p-4 border border-[#8b775c]/25">
+              <h3 class="text-sm font-extrabold text-[#26201c] mb-2">Progress Chart</h3>
+              <svg id="weight-chart" viewBox="0 0 500 180" class="w-full h-44 bg-[#fbf7ee] rounded-xl border border-[#8b775c]/20"></svg>
+            </div>
+          </div>
+
+          <!-- Compact 2x2 Polaroid Weight Loss Inspiration Grid -->
+          <div class="lg:col-span-5 bg-[#fffdf8]/88 rounded-2xl p-4 border border-[#8b775c]/25 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-[#26201c]">Weight Loss Inspo</h3>
+              <span class="text-[11px] font-bold text-[#5d5349]">4 slots</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <!-- Slot 1 -->
+              <div class="polaroid -rotate-1 flex flex-col">
+                <div class="relative w-full aspect-[4/5] rounded-lg overflow-hidden bg-[#f2ede4] border border-[#8b775c]/20 flex items-center justify-center">
+                  <img id="inspo-img-1" src="1000084845_2.jpg" alt="Goal Inspiration 1" class="w-full h-full object-cover" onerror="handleInspoError(1)" />
+                  <div id="inspo-empty-1" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center p-2 text-[#6a5e4f]">
+                    <span class="text-[10px] font-bold">Add photo 1</span>
+                  </div>
+                </div>
+                <input id="inspo-cap-1" type="text" value="Goal Inspo 1" onchange="updateInspoCaption(1, this.value)" class="mt-1.5 w-full bg-transparent text-[11px] font-bold text-[#4a3e31] focus:outline-none px-0.5" />
+                <div class="flex items-center justify-between gap-1 mt-1">
+                  <label class="cozy-btn bg-[#eef7e4] text-[#314a1f] px-2 py-1 rounded-full text-[10px] font-bold cursor-pointer">
+                    Upload
+                    <input type="file" accept="image/*" class="hidden" onchange="uploadInspoPhoto(1, event)" />
+                  </label>
+                  <button type="button" onclick="removeInspoPhoto(1)" class="cozy-btn bg-[#fde8e6] text-[#8a322b] px-2 py-1 rounded-full text-[10px] font-bold">Remove</button>
+                </div>
+              </div>
+
+              <!-- Slot 2 -->
+              <div class="polaroid rotate-1 flex flex-col">
+                <div class="relative w-full aspect-[4/5] rounded-lg overflow-hidden bg-[#f2ede4] border border-[#8b775c]/20 flex items-center justify-center">
+                  <img id="inspo-img-2" src="1000084844_2.jpg" alt="Goal Inspiration 2" class="w-full h-full object-cover" onerror="handleInspoError(2)" />
+                  <div id="inspo-empty-2" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center p-2 text-[#6a5e4f]">
+                    <span class="text-[10px] font-bold">Add photo 2</span>
+                  </div>
+                </div>
+                <input id="inspo-cap-2" type="text" value="48–49 kg Vision" onchange="updateInspoCaption(2, this.value)" class="mt-1.5 w-full bg-transparent text-[11px] font-bold text-[#4a3e31] focus:outline-none px-0.5" />
+                <div class="flex items-center justify-between gap-1 mt-1">
+                  <label class="cozy-btn bg-[#fff4d9] text-[#5e4414] px-2 py-1 rounded-full text-[10px] font-bold cursor-pointer">
+                    Upload
+                    <input type="file" accept="image/*" class="hidden" onchange="uploadInspoPhoto(2, event)" />
+                  </label>
+                  <button type="button" onclick="removeInspoPhoto(2)" class="cozy-btn bg-[#fde8e6] text-[#8a322b] px-2 py-1 rounded-full text-[10px] font-bold">Remove</button>
+                </div>
+              </div>
+
+              <!-- Slot 3 -->
+              <div class="polaroid rotate-1 flex flex-col">
+                <div class="relative w-full aspect-[4/5] rounded-lg overflow-hidden bg-[#f2ede4] border border-[#8b775c]/20 flex items-center justify-center">
+                  <img id="inspo-img-3" alt="Goal Inspiration 3" class="hidden w-full h-full object-cover" onerror="handleInspoError(3)" />
+                  <div id="inspo-empty-3" class="flex flex-col items-center justify-center text-center p-2 text-[#6a5e4f]">
+                    <span class="text-[10px] font-bold">Add photo 3</span>
+                  </div>
+                </div>
+                <input id="inspo-cap-3" type="text" value="Slot 3" onchange="updateInspoCaption(3, this.value)" class="mt-1.5 w-full bg-transparent text-[11px] font-bold text-[#4a3e31] focus:outline-none px-0.5" />
+                <div class="flex items-center justify-between gap-1 mt-1">
+                  <label class="cozy-btn bg-[#eef7e4] text-[#314a1f] px-2 py-1 rounded-full text-[10px] font-bold cursor-pointer">
+                    Upload
+                    <input type="file" accept="image/*" class="hidden" onchange="uploadInspoPhoto(3, event)" />
+                  </label>
+                  <button type="button" onclick="removeInspoPhoto(3)" class="cozy-btn bg-[#fde8e6] text-[#8a322b] px-2 py-1 rounded-full text-[10px] font-bold">Remove</button>
+                </div>
+              </div>
+
+              <!-- Slot 4 -->
+              <div class="polaroid -rotate-1 flex flex-col">
+                <div class="relative w-full aspect-[4/5] rounded-lg overflow-hidden bg-[#f2ede4] border border-[#8b775c]/20 flex items-center justify-center">
+                  <img id="inspo-img-4" alt="Goal Inspiration 4" class="hidden w-full h-full object-cover" onerror="handleInspoError(4)" />
+                  <div id="inspo-empty-4" class="flex flex-col items-center justify-center text-center p-2 text-[#6a5e4f]">
+                    <span class="text-[10px] font-bold">Add photo 4</span>
+                  </div>
+                </div>
+                <input id="inspo-cap-4" type="text" value="Slot 4" onchange="updateInspoCaption(4, this.value)" class="mt-1.5 w-full bg-transparent text-[11px] font-bold text-[#4a3e31] focus:outline-none px-0.5" />
+                <div class="flex items-center justify-between gap-1 mt-1">
+                  <label class="cozy-btn bg-[#fff4d9] text-[#5e4414] px-2 py-1 rounded-full text-[10px] font-bold cursor-pointer">
+                    Upload
+                    <input type="file" accept="image/*" class="hidden" onchange="uploadInspoPhoto(4, event)" />
+                  </label>
+                  <button type="button" onclick="removeInspoPhoto(4)" class="cozy-btn bg-[#fde8e6] text-[#8a322b] px-2 py-1 rounded-full text-[10px] font-bold">Remove</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const STORAGE_KEY = 'cozy_2027_journal_state_v1';
+    const PRAYERS = ['Fajr', 'Zuhr', 'Asr', 'Maghrib', 'Isha'];
+
+    const HSC_SYLLABUS = {
+      'Physics 1st': ['Physical World & Measurement', 'Vectors', 'Dynamics', 'Newtonian Mechanics', 'Work, Energy & Power', 'Gravitation & Gravity', 'Structural Properties of Matter', 'Periodic Motion', 'Waves', 'Ideal Gas & Kinetic Theory'],
+      'Physics 2nd': ['Thermodynamics', 'Electrostatics', 'Current Electricity', 'Magnetic Effects of Current', 'Electromagnetic Induction', 'Geometrical Optics', 'Physical Optics', 'Modern Physics', 'Atomic Model & Nuclear Physics', 'Semiconductors & Electronics'],
+      'Chemistry 1st': ['Safe Use of Laboratory', 'Qualitative Chemistry', 'Periodic Properties & Bonding', 'Chemical Changes', 'Vocational Chemistry'],
+      'Chemistry 2nd': ['Environmental Chemistry', 'Organic Chemistry', 'Quantitative Chemistry', 'Electrochemistry', 'Economic Chemistry'],
+      'Higher Math 1st': ['Matrices & Determinants', 'Vectors', 'Straight Line', 'Circle', 'Permutations & Combinations', 'Trigonometry', 'Functions & Graphs', 'Differentiation', 'Integration'],
+      'Higher Math 2nd': ['Real Numbers & Inequalities', 'Complex Numbers', 'Polynomials', 'Conics', 'Inverse Trigonometry', 'Statics', 'Dynamics'],
+      'Biology 1st': ['Cell & Its Structure', 'Cell Division', 'Cell Chemistry', 'Microorganisms', 'Algae & Fungi', 'Bryophyta & Pteridophyta', 'Gymnosperms & Angiosperms', 'Plant Physiology', 'Plant Reproduction'],
+      'Biology 2nd': ['Animal Diversity & Classification', 'Animal Histology', 'Digestion & Absorption', 'Blood & Circulation', 'Respiration & Breathing', 'Excretion', 'Locomotion', 'Coordination & Control', 'Genetics & Evolution'],
+      'ICT': ['ICT: Global & Bangladesh Perspective', 'Communication Systems & Networking', 'Number Systems & Digital Devices', 'Introduction to Web Design', 'Programming Language', 'Database Management System']
+    };
+
+    const SURAHS = [
+      'Al-Fatihah','Al-Baqarah','Ali \'Imran','An-Nisa','Al-Ma\'idah','Al-An\'am','Al-A\'raf','Al-Anfal','At-Tawbah','Yunus',
+      'Hud','Yusuf','Ar-Ra\'d','Ibrahim','Al-Hijr','An-Nahl','Al-Isra','Al-Kahf','Maryam','Ta-Ha',
+      'Al-Anbiya','Al-Hajj','Al-Mu\'minun','An-Nur','Al-Furqan','Ash-Shu\'ara','An-Naml','Al-Qasas','Al-\'Ankabut','Ar-Rum',
+      'Luqman','As-Sajdah','Al-Ahzab','Saba','Fatir','Ya-Sin','As-Saffat','Sad','Az-Zumar','Ghafir',
+      'Fussilat','Ash-Shura','Az-Zukhruf','Ad-Dukhan','Al-Jathiyah','Al-Ahqaf','Muhammad','Al-Fath','Al-Hujurat','Qaf',
+      'Adh-Dhariyat','At-Tur','An-Najm','Al-Qamar','Ar-Rahman','Al-Waqi\'ah','Al-Hadid','Al-Mujadila','Al-Hashr','Al-Mumtahanah',
+      'As-Saff','Al-Jumu\'ah','Al-Munafiqun','At-Taghabun','At-Talaq','At-Tahrim','Al-Mulk','Al-Qalam','Al-Haqqah','Al-Ma\'arij',
+      'Nuh','Al-Jinn','Al-Muzzammil','Al-Muddaththir','Al-Qiyamah','Al-Insan','Al-Mursalat','An-Naba','An-Nazi\'at','\'Abasa',
+      'At-Takwir','Al-Infitar','Al-Mutaffifin','Al-Inshiqaq','Al-Buruj','At-Tariq','Al-A\'la','Al-Ghashiyah','Al-Fajr','Al-Balad',
+      'Ash-Shams','Al-Layl','Ad-Duha','Ash-Sharh','At-Tin','Al-\'Alaq','Al-Qadr','Al-Bayyinah','Az-Zalzalah','Al-\'Adiyat',
+      'Al-Qari\'ah','At-Takathur','Al-\'Asr','Al-Humazah','Al-Fil','Quraysh','Al-Ma\'un','Al-Kawthar','Al-Kafirun','An-Nasr',
+      'Al-Masad','Al-Ikhlas','Al-Falaq','An-Nas'
+    ];
+
+    const REFLECTIONS = [
+      {
+        verseAr: 'إِنَّ مَعَ الْعُسْرِ يُسْرًا',
+        verseEn: 'For indeed, with hardship [will be] ease.',
+        verseSrc: 'Quran 94:6',
+        hadithAr: 'مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ طَرِيقًا إِلَى الْجَنَّةِ',
+        hadithEn: 'Whoever takes a path seeking knowledge, Allah makes a path to Paradise easy for them.',
+        hadithSrc: 'Sahih Muslim'
+      },
+      {
+        verseAr: 'وَقُلْ رَبِّ زِدْنِي عِلْمًا',
+        verseEn: 'And say, "My Lord, increase me in knowledge."',
+        verseSrc: 'Quran 20:114',
+        hadithAr: 'أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ',
+        hadithEn: 'The most beloved deeds to Allah are those done consistently, even if small.',
+        hadithSrc: 'Sahih al-Bukhari'
+      }
+    ];
+
+    const VOCAB_LIST = [
+      { word: 'Ephemeral', pos: 'adjective', def: 'Lasting for a very short time.', ex: 'Morning dew is ephemeral under warm sunlight.' },
+      { word: 'Equanimity', pos: 'noun', def: 'Mental calmness and composure, especially in difficulty.', ex: 'She met exam week with quiet equanimity.' },
+      { word: 'Perspicacious', pos: 'adjective', def: 'Having a ready insight into and understanding of things.', ex: 'A perspicacious reader catches every nuance.' },
+      { word: 'Halcyon', pos: 'adjective', def: 'Denoting a period of time that was idyllically happy and peaceful.', ex: 'Her journal held memories of halcyon summers.' },
+      { word: 'Resilient', pos: 'adjective', def: 'Able to withstand or recover quickly from difficult conditions.', ex: 'Small daily habits build a resilient mind.' },
+      { word: 'Solitude', pos: 'noun', def: 'The state of being alone, often peacefully.', ex: 'The rainy porch offered gentle solitude.' }
+    ];
+
+    const defaultState = {
+      daily: { namaz: {}, study: false, quran: false, exams: [] },
+      monthly: { items: {}, custom: [] },
+      hscTicks: {},
+      surahTicks: {},
+      weight: { start: 60, goal: 48, current: 60, waist: 32, logs: [{ label: 'Start', kg: 60, waist: 32 }] },
+      inspoPhotos: { 1: null, 2: null, 3: null, 4: null },
+      inspoCaptions: { 1: 'Goal Inspo 1', 2: '48–49 kg Vision', 3: 'Slot 3', 4: 'Slot 4' }
+    };
+
+    let state = loadState();
+    let activeSubject = 'Physics 1st';
+    let vocabPage = 0;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          daily: { ...defaultState.daily, ...(parsed.daily || {}) },
+          weight: { ...defaultState.weight, ...(parsed.weight || {}) },
+          inspoPhotos: { ...defaultState.inspoPhotos, ...(parsed.inspoPhotos || {}) },
+          inspoCaptions: { ...defaultState.inspoCaptions, ...(parsed.inspoCaptions || {}) }
+        };
+      } catch (e) {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      updateGlobalHUD();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('opacity-0'), 1800);
+    }
+
+    function openScene(id) {
+      document.querySelectorAll('.scene-view').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById(`scene-${id}`);
+      if (target) {
+        target.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+      if (id === 'quran') refreshReflection();
+      if (id === 'study') renderHSC();
+      if (id === 'weight') renderWeight();
+      if (id === 'monthly') renderMonthly();
+      if (id === 'daily') renderDaily();
+    }
+
+    function updateGlobalHUD() {
+      const hscDone = Object.values(state.hscTicks || {}).filter(Boolean).length;
+      const surahDone = Object.values(state.surahTicks || {}).filter(Boolean).length;
+      const hud = document.getElementById('hud-stats');
+      if (hud) {
+        hud.textContent = `HSC: ${hscDone} ticks · Quran: ${surahDone}/114 · ${state.weight.current} kg`;
+      }
+    }
+
+    // Rain Sound via Web Audio API
+    let audioCtx = null, rainSource = null, rainGain = null, rainPlaying = false;
+    function toggleRain() {
+      const btnLabel = document.getElementById('rain-label');
+      const icon = document.getElementById('rain-icon');
+      if (!rainPlaying) {
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const bufferSize = 2 * audioCtx.sampleRate;
+          const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const output = noiseBuffer.getChannelData(0);
+          let lastOut = 0.0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            output[i] = (lastOut + (0.02 * white)) / 1.02;
+            lastOut = output[i];
+            output[i] *= 3.5;
+          }
+          rainSource = audioCtx.createBufferSource();
+          rainSource.buffer = noiseBuffer;
+          rainSource.loop = true;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = 950;
+          rainGain = audioCtx.createGain();
+          rainGain.gain.value = parseFloat(document.getElementById('rain-vol').value) * 0.28;
+          rainSource.connect(filter);
+          filter.connect(rainGain);
+          rainGain.connect(audioCtx.destination);
+          rainSource.start();
+          rainPlaying = true;
+          btnLabel.textContent = 'Rain On';
+          icon.textContent = '🌧️✨';
+          showToast('Cozy rain started');
+        } catch (e) {
+          showToast('Audio unavailable in this browser');
+        }
+      } else {
+        if (rainSource) { rainSource.stop(); rainSource.disconnect(); rainSource = null; }
+        rainPlaying = false;
+        btnLabel.textContent = 'Rain Off';
+        icon.textContent = '🌧️';
+      }
+    }
+
+    document.getElementById('rain-vol').addEventListener('input', (e) => {
+      if (rainGain) rainGain.gain.value = parseFloat(e.target.value) * 0.28;
+    });
+
+    function buildRainVisuals() {
+      const layer = document.getElementById('rain-layer');
+      layer.innerHTML = '';
+      for (let i = 0; i < 32; i++) {
+        const drop = document.createElement('div');
+        drop.className = 'rain-drop';
+        drop.style.left = `${Math.random() * 100}%`;
+        drop.style.animationDuration = `${0.9 + Math.random() * 0.9}s`;
+        drop.style.animationDelay = `-${Math.random() * 2}s`;
+        layer.appendChild(drop);
+      }
+    }
+
+    function buildPetals() {
+      const layer = document.getElementById('petals-layer');
+      layer.innerHTML = '';
+      for (let i = 0; i < 12; i++) {
+        const p = document.createElement('div');
+        p.className = 'blossom-petal';
+        p.style.left = `${Math.random() * 100}%`;
+        p.style.animationDuration = `${8 + Math.random() * 7}s`;
+        p.style.animationDelay = `-${Math.random() * 10}s`;
+        layer.appendChild(p);
+      }
+    }
+
+    function mountPets() {
+      const layer = document.getElementById('pet-layer');
+      layer.innerHTML = `
+        <div class="bg-[#fffdf7]/90 border border-[#8b775c]/30 rounded-2xl px-2.5 py-1.5 shadow-md flex items-center gap-1.5 text-xs font-extrabold">
+          <span>🐱</span><span>🐰</span>
+        </div>
+      `;
+    }
+
+    // Daily Checklist
+    function renderDaily() {
+      const now = new Date();
+      document.getElementById('daily-real-date').textContent = now.toLocaleDateString('en-US', {
+        weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+      });
+
+      const namazBox = document.getElementById('daily-namaz');
+      namazBox.innerHTML = PRAYERS.map(p => {
+        const checked = !!state.daily.namaz[p];
+        return `<label class="flex items-center gap-2 bg-white/90 px-3 py-2 rounded-xl border border-[#8b775c]/20 cursor-pointer">
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleDailyNamaz('${p}', this.checked)" class="accent-[#4d7c46] w-4 h-4" />
+          <span>${p}</span>
+        </label>`;
+      }).join('');
+
+      const habitsBox = document.getElementById('daily-habits');
+      habitsBox.innerHTML = `
+        <label class="flex items-center gap-2 bg-white/90 px-3 py-2 rounded-xl border border-[#8b775c]/20 cursor-pointer">
+          <input type="checkbox" ${state.daily.study ? 'checked' : ''} onchange="state.daily.study = this.checked; saveState();" class="accent-[#3b82a6] w-4 h-4" />
+          <span>Study</span>
+        </label>
+        <label class="flex items-center gap-2 bg-white/90 px-3 py-2 rounded-xl border border-[#8b775c]/20 cursor-pointer">
+          <input type="checkbox" ${state.daily.quran ? 'checked' : ''} onchange="state.daily.quran = this.checked; saveState();" class="accent-[#4d7c46] w-4 h-4" />
+          <span>Quran</span>
+        </label>
+      `;
+
+      renderExams();
+    }
+
+    function toggleDailyNamaz(prayer, val) {
+      state.daily.namaz[prayer] = val;
+      saveState();
+    }
+
+    function renderExams() {
+      const box = document.getElementById('exam-list');
+      const exams = state.daily.exams || [];
+      if (!exams.length) {
+        box.innerHTML = `<p class="text-xs font-semibold text-[#5d5349]">No exam countdowns yet.</p>`;
+        return;
+      }
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      box.innerHTML = exams.map((ex, idx) => {
+        const target = new Date(ex.date + 'T00:00:00');
+        const diff = Math.ceil((target - today) / 86400000);
+        const label = isNaN(diff) ? ex.date : (diff >= 0 ? `${diff} days left` : `${Math.abs(diff)} days ago`);
+        return `<div class="flex items-center justify-between bg-white/90 px-3 py-2 rounded-xl border border-[#8b775c]/20 text-xs font-bold">
+          <span>${ex.title} <span class="text-[#3b82a6]">(${label})</span></span>
+          <button type="button" onclick="removeExam(${idx})" class="text-[#8a322b] hover:underline">Remove</button>
+        </div>`;
+      }).join('');
+    }
+
+    function addExam() {
+      const titleEl = document.getElementById('exam-title');
+      const dateEl = document.getElementById('exam-date');
+      const title = titleEl.value.trim();
+      const date = dateEl.value;
+      if (!title || !date) { showToast('Enter exam name and date'); return; }
+      state.daily.exams.push({ title, date });
+      titleEl.value = '';
+      dateEl.value = '';
+      saveState();
+      renderExams();
+      showToast('Exam countdown added');
+    }
+
+    function removeExam(idx) {
+      state.daily.exams.splice(idx, 1);
+      saveState();
+      renderExams();
+    }
+
+    // Monthly Checklist
+    function initMonthSelect() {
+      const sel = document.getElementById('month-select');
+      const now = new Date();
+      if (now.getFullYear() === 2027) sel.value = String(now.getMonth());
+    }
+
+    function renderMonthly() {
+      const m = document.getElementById('month-select').value;
+      const bucket = state.monthly.items[m] || {};
+
+      const renderGroup = (containerId, list, prefix) => {
+        const el = document.getElementById(containerId);
+        el.innerHTML = list.map((item, i) => {
+          const key = `${m}_${prefix}_${i}`;
+          const checked = !!bucket[key];
+          return `<label class="flex items-center gap-2 bg-white/90 px-3 py-2 rounded-xl border border-[#8b775c]/15 cursor-pointer">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleMonthly('${m}','${key}',this.checked)" class="accent-[#4d7c46] w-4 h-4" />
+            <span>${item}</span>
+          </label>`;
+        }).join('');
+      };
+
+      renderGroup('monthly-namaz', PRAYERS.map(p => `${p} Consistency`), 'namaz');
+      renderGroup('monthly-study', ['HSC Chapters Revision', 'Practicals & Notes', 'Past Papers'], 'study');
+
+      const otherList = ['Self-care & Rest', 'Hydration & Walks', ...(state.monthly.custom || [])];
+      renderGroup('monthly-other', otherList, 'other');
+    }
+
+    function toggleMonthly(m, key, val) {
+      if (!state.monthly.items[m]) state.monthly.items[m] = {};
+      state.monthly.items[m][key] = val;
+      saveState();
+    }
+
+    function addMonthlyCustom() {
+      const input = document.getElementById('monthly-custom-input');
+      const val = input.value.trim();
+      if (!val) return;
+      state.monthly.custom.push(val);
+      input.value = '';
+      saveState();
+      renderMonthly();
+      showToast('Added to monthly list');
+    }
+
+    // HSC Syllabus
+    function renderHSC() {
+      const tabs = document.getElementById('hsc-tabs');
+      const subjects = Object.keys(HSC_SYLLABUS);
+      tabs.innerHTML = subjects.map(sub => {
+        const active = sub === activeSubject;
+        return `<button type="button" onclick="activeSubject='${sub}';renderHSC();" class="cozy-btn px-3 py-1.5 rounded-full text-xs font-extrabold border ${active ? 'bg-[#4d7c46] text-white border-[#4d7c46]' : 'bg-[#fffdf8] text-[#2a2420] border-[#8b775c]/30'}">${sub}</button>`;
+      }).join('');
+
+      const chapters = HSC_SYLLABUS[activeSubject] || [];
+      const list = document.getElementById('hsc-chapters');
+      list.innerHTML = chapters.map((ch, idx) => {
+        const base = `${activeSubject}__${idx}`;
+        const lec = !!state.hscTicks[`${base}_lec`];
+        const book = !!state.hscTicks[`${base}_book`];
+        const notes = !!state.hscTicks[`${base}_notes`];
+        return `<div class="flex flex-wrap items-center justify-between gap-2 bg-[#fffdf8]/90 px-3.5 py-2.5 rounded-xl border border-[#8b775c]/20">
+          <span class="text-xs sm:text-sm font-bold text-[#26201c]">${idx + 1}. ${ch}</span>
+          <div class="flex items-center gap-3 text-xs font-bold">
+            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" ${lec ? 'checked' : ''} onchange="toggleHSC('${base}_lec',this.checked)" class="accent-[#4d7c46]" /> Lectures</label>
+            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" ${book ? 'checked' : ''} onchange="toggleHSC('${base}_book',this.checked)" class="accent-[#3b82a6]" /> Book</label>
+            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" ${notes ? 'checked' : ''} onchange="toggleHSC('${base}_notes',this.checked)" class="accent-[#8c5a2b]" /> Notes</label>
+          </div>
+        </div>`;
+      }).join('');
+
+      const totalTicks = Object.values(HSC_SYLLABUS).reduce((acc, arr) => acc + arr.length * 3, 0);
+      const doneTicks = Object.values(state.hscTicks || {}).filter(Boolean).length;
+      const pct = totalTicks ? Math.round((doneTicks / totalTicks) * 100) : 0;
+      document.getElementById('hsc-overall-pct').textContent = `${pct}%`;
+    }
+
+    function toggleHSC(key, val) {
+      state.hscTicks[key] = val;
+      saveState();
+      renderHSC();
+    }
+
+    // Quran
+    function refreshReflection() {
+      const item = REFLECTIONS[Math.floor(Math.random() * REFLECTIONS.length)];
+      document.getElementById('verse-ar').textContent = item.verseAr;
+      document.getElementById('verse-en').textContent = item.verseEn;
+      document.getElementById('verse-src').textContent = item.verseSrc;
+      document.getElementById('hadith-ar').textContent = item.hadithAr;
+      document.getElementById('hadith-en').textContent = item.hadithEn;
+      document.getElementById('hadith-src').textContent = item.hadithSrc;
+    }
+
+    function renderSurahs() {
+      const grid = document.getElementById('surah-grid');
+      grid.innerHTML = SURAHS.map((name, i) => {
+        const num = i + 1;
+        const checked = !!state.surahTicks[num];
+        return `<label class="flex items-center gap-1.5 bg-white/90 px-2.5 py-1.5 rounded-lg border border-[#8b775c]/15 text-xs font-bold cursor-pointer">
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSurah(${num},this.checked)" class="accent-[#4d7c46]" />
+          <span class="truncate">${num}. ${name}</span>
+        </label>`;
+      }).join('');
+      const count = Object.values(state.surahTicks || {}).filter(Boolean).length;
+      document.getElementById('surah-count').textContent = `${count} / 114`;
+    }
+
+    function toggleSurah(num, val) {
+      state.surahTicks[num] = val;
+      saveState();
+      renderSurahs();
+    }
+
+    // Vocabulary
+    function renderVocab() {
+      const perPage = 4;
+      const totalPages = Math.ceil(VOCAB_LIST.length / perPage);
+      vocabPage = Math.max(0, Math.min(vocabPage, totalPages - 1));
+      const slice = VOCAB_LIST.slice(vocabPage * perPage, vocabPage * perPage + perPage);
+      document.getElementById('vocab-page-label').textContent = `${vocabPage + 1} / ${totalPages}`;
+      document.getElementById('vocab-cards').innerHTML = slice.map(v => `
+        <div class="bg-[#fffdf8]/95 rounded-2xl p-4 border border-[#8b775c]/25 space-y-1.5">
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="text-lg font-extrabold text-[#221d1a]">${v.word}</h3>
+            <span class="text-xs font-bold text-[#3b82a6] bg-[#e6f3fa] px-2.5 py-0.5 rounded-full">${v.pos}</span>
+          </div>
+          <p class="text-sm font-semibold text-[#3f3730]">${v.def}</p>
+          <p class="text-xs italic text-[#5d5349]">"${v.ex}"</p>
+        </div>
+      `).join('');
+    }
+    function prevVocab() { vocabPage = Math.max(0, vocabPage - 1); renderVocab(); }
+    function nextVocab() { vocabPage = Math.min(Math.ceil(VOCAB_LIST.length / 4) - 1, vocabPage + 1); renderVocab(); }
+
+    // Weight & Wellness
+    function initWeightSelectors() {
+      const wSel = document.getElementById('weight-select');
+      const vSel = document.getElementById('waist-select');
+      let wOpts = '';
+      for (let kg = 60; kg >= 48; kg -= 0.5) {
+        wOpts += `<option value="${kg}">${kg.toFixed(1)} kg</option>`;
+      }
+      wSel.innerHTML = wOpts;
+      wSel.value = String(state.weight.current ?? 60);
+
+      let vOpts = '';
+      for (let inch = 26; inch <= 36; inch += 0.5) {
+        vOpts += `<option value="${inch}">${inch.toFixed(1)} in</option>`;
+      }
+      vSel.innerHTML = vOpts;
+      vSel.value = String(state.weight.waist ?? 32);
+    }
+
+    function logWeightEntry() {
+      const kg = parseFloat(document.getElementById('weight-select').value);
+      const waist = parseFloat(document.getElementById('waist-select').value);
+      state.weight.current = kg;
+      state.weight.waist = waist;
+      const label = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      state.weight.logs.push({ label, kg, waist });
+      if (state.weight.logs.length > 14) state.weight.logs.shift();
+      saveState();
+      renderWeight();
+      showToast(`Saved ${kg.toFixed(1)} kg`);
+    }
+
+    function renderWeight() {
+      const start = state.weight.start ?? 60;
+      const goal = state.weight.goal ?? 48;
+      const cur = state.weight.current ?? start;
+      const totalLoss = Math.max(0.1, start - goal);
+      const doneLoss = Math.max(0, Math.min(totalLoss, start - cur));
+      const pct = Math.round((doneLoss / totalLoss) * 100);
+
+      document.getElementById('weight-summary').textContent = `${cur.toFixed(1)} kg → ${goal.toFixed(1)} kg`;
+      document.getElementById('weight-pct').textContent = `${pct}%`;
+      document.getElementById('weight-bar').style.width = `${pct}%`;
+
+      const svg = document.getElementById('weight-chart');
+      const logs = state.weight.logs || [{ label: 'Start', kg: 60 }];
+      const w = 500, h = 180, pad = 28;
+      const minKg = 47, maxKg = 61;
+      const pts = logs.map((entry, i) => {
+        const x = logs.length === 1 ? w / 2 : pad + (i / (logs.length - 1)) * (w - pad * 2);
+        const norm = (entry.kg - minKg) / (maxKg - minKg);
+        const y = h - pad - norm * (h - pad * 2);
+        return { x, y, kg: entry.kg };
+      });
+      const goalY = h - pad - ((goal - minKg) / (maxKg - minKg)) * (h - pad * 2);
+      const poly = pts.map(p => `${p.x},${p.y}`).join(' ');
+      const circles = pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#4d7c46" />`).join('');
+      svg.innerHTML = `
+        <line x1="${pad}" y1="${goalY}" x2="${w - pad}" y2="${goalY}" stroke="#3b82a6" stroke-dasharray="6 4" stroke-width="2" />
+        <text x="${w - pad - 4}" y="${goalY - 6}" text-anchor="end" font-size="11" fill="#3b82a6" font-weight="700">Goal 48 kg</text>
+        <polyline fill="none" stroke="#4d7c46" stroke-width="3" points="${poly}" />
+        ${circles}
+      `;
+    }
+
+    // Polaroid Inspiration Slots (1..4)
+    function handleInspoError(slot) {
+      const img = document.getElementById(`inspo-img-${slot}`);
+      const empty = document.getElementById(`inspo-empty-${slot}`);
+      if (img) img.classList.add('hidden');
+      if (empty) empty.classList.remove('hidden');
+    }
+
+    function updateInspoCaption(slot, val) {
+      state.inspoCaptions[slot] = val;
+      saveState();
+    }
+
+    function uploadInspoPhoto(slot, event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataUrl = ev.target.result;
+        state.inspoPhotos[slot] = dataUrl;
+        saveState();
+        const img = document.getElementById(`inspo-img-${slot}`);
+        const empty = document.getElementById(`inspo-empty-${slot}`);
+        if (img) {
+          img.src = dataUrl;
+          img.classList.remove('hidden');
+        }
+        if (empty) empty.classList.add('hidden');
+        showToast(`Photo ${slot} saved`);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeInspoPhoto(slot) {
+      state.inspoPhotos[slot] = null;
+      saveState();
+      const img = document.getElementById(`inspo-img-${slot}`);
+      const empty = document.getElementById(`inspo-empty-${slot}`);
+      if (img) {
+        img.removeAttribute('src');
+        img.classList.add('hidden');
+      }
+      if (empty) empty.classList.remove('hidden');
+      showToast(`Photo ${slot} removed`);
+    }
+
+    function applySavedInspoPhotos() {
+      for (let slot = 1; slot <= 4; slot++) {
+        const capEl = document.getElementById(`inspo-cap-${slot}`);
+        if (capEl && state.inspoCaptions[slot]) capEl.value = state.inspoCaptions[slot];
+        const saved = state.inspoPhotos[slot];
+        const img = document.getElementById(`inspo-img-${slot}`);
+        const empty = document.getElementById(`inspo-empty-${slot}`);
+        if (saved && img) {
+          img.src = saved;
+          img.classList.remove('hidden');
+          if (empty) empty.classList.add('hidden');
+        }
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      mountPets();
+      buildPetals();
+      buildRainVisuals();
+      initMonthSelect();
+      initWeightSelectors();
+      renderDaily();
+      renderMonthly();
+      renderHSC();
+      refreshReflection();
+      renderSurahs();
+      renderVocab();
+      renderWeight();
+      applySavedInspoPhotos();
+      updateGlobalHUD();
+    });
+  </script>
+</body>
+</html>
